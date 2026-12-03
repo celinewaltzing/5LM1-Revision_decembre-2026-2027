@@ -215,7 +215,7 @@ const tog=()=>{S.snd=S.snd?0:1;sv();hd()};
 const conf=()=>{for(let k=0;k<70;k++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=rn(['#F97316','#FACC15','#EF4444','#9A6B3D']);d.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}};
 const pop=(e,t,m)=>{conf();const p=document.createElement('div');p.className='pop';p.innerHTML=`<div role="dialog"><big style="font-size:3.5rem">${e}</big><h2>${t}</h2><p>${m}</p><button class="btn">OK</button></div>`;p.onclick=()=>p.remove();document.body.appendChild(p)};
 const gain=n=>{const b=lv();S.xp+=n;if(lv()>b){beep([523,659,784,1047]);pop('⬆️','Level up!',LV[lv()][1])}};
-function chkB(){B.forEach(b=>{if(!S.bd[b[0]]&&b[3]()){S.bd[b[0]]=1;beep([784,988]);pop(b[1],'Badge unlocked!',b[2])}});if(!S.u75&&S.q>=30&&S.c/S.q>=.75){S.u75=1;pop('🔓','75% reached – Final Boss unlocked!','Go and face the Boss!')}}
+function chkB(){B.forEach(b=>{if(!S.bd[b[0]]&&b[3]()){S.bd[b[0]]=1;beep([784,988]);pop(b[1],'Badge unlocked!',b[2])}})}
 function hd(){const l=lv(),n=LV[l+1];$('#lv').textContent=`Lv ${l+1} · ${LV[l][1]} · ${S.xp} XP`;$('#xb').style.width=(n?(S.xp-LV[l][0])/(n[0]-LV[l][0])*100:100)+'%';$('#sn').textContent=S.snd?'🔊 ON':'🔇 OFF'}
 setInterval(()=>{if(!document.hidden){S.t++;if(S.t%10==0)sv()}},1000);
 /* ========= QUESTIONS ========= */
@@ -258,18 +258,17 @@ function home(){$a(`<h1>Choose your revision universe</h1><div class="grid">
 <button class="card" onclick="V.u='l';go('menu')"><big>🎬</big>LIFE IS TOO SHORT</button></div>
 <p><button class="card" style="width:100%" onclick="V.u='b';go('menu')">🌍 Both universes combined</button></p>
 <p><button class="btn s" onclick="go('stats')">📊 My statistics</button> <button class="btn s" onclick="go('teacher')">🔒 Teacher</button></p>`)}
-const can=()=>S.q>=30&&S.c/S.q>=.75;
-function menu(){const e=c=>pool(c,V.u).length?'':'disabled';
+function menu(){
 $a(`<h1>Pick your mission</h1><p>Universe: ${{n:"What's New",l:'Life Is Too Short',b:'Both'}[V.u]}</p><div class="grid">
-<button class="card" onclick="go('lvls');V.k='voc'"><big>📚</big>Vocabulary</button>
-<button class="card" ${e('exp')} onclick="start('exp',0)"><big>💬</big>Expressions</button>
-<button class="card" ${V.u=='n'?'disabled':''} onclick="start('col',0)"><big>🎯</big>Collocations</button>
+<button class="card" onclick="V.k='voc';go('lvls')"><big>📚</big>Vocabulary</button>
+<button class="card" onclick="start('exp',0)"><big>💬</big>Expressions</button>
+<button class="card" onclick="start('col',0)"><big>🎯</big>Collocations</button>
 <button class="card" onclick="start('idi',0)"><big>🕒</big>Idioms</button>
 <button class="card" onclick="start('ext',0)"><big>🔥</big>Extreme adjectives</button>
-<button class="card" onclick="go('lvls');V.k='gra'"><big>📝</big>Grammar</button>
-<button class="card" ${can()?'':'disabled'} onclick="startBoss()"><big>${can()?'🏆':'🔒'}</big>Boss Final<br><small>${can()?'Ready!':'needs 75% & 30 questions'}</small></button></div>`)}
-function lvls(){const T={voc:['French → English','English → French','Meaning (multiple choice)','Definition → word','Context challenge','Expressions & idioms','Everything mixed'],gra:['Past Simple','Past Continuous','Past Simple vs Continuous','Past Perfect Simple','Past Perfect Continuous','PP Simple vs PP Continuous','All tenses mixed','Passive Voice']}[V.k];
-$a(`<h1>${V.k=='voc'?'Vocabulary':'Grammar'}</h1><div class="grid">${T.map((t,k)=>`<button class="card" onclick="start('${V.k}',${k+1})"><big>${S.done[V.k+(k+1)]?'✅':k+1}</big>${t}</button>`).join('')}</div><p><button class="btn s" onclick="go('menu')">← Back</button></p>`)}
+<button class="card" onclick="V.k='gra';go('lvls')"><big>📝</big>Grammar</button>
+<button class="card" onclick="startBoss()"><big>🏆</big>Boss Final<br><small>50 questions · Ready!</small></button></div>`)}
+function lvls(){const T={voc:['French → English','English → French','Meaning (multiple choice)','Definition → word','Context challenge','Expressions & idioms','Everything mixed'],gra:['Past Simple','Past Continuous','Past Simple vs Continuous','Past Perfect Simple','Past Perfect Continuous','PP Simple vs PP Continuous','All tenses mixed','Passive Voice']}[V.k||'voc'];
+$a(`<h1>${V.k=='gra'?'Grammar':'Vocabulary'}</h1><div class="grid">${T.map((t,k)=>`<button class="card" onclick="start('${V.k||'voc'}',${k+1})"><big>${S.done[(V.k||'voc')+(k+1)]?'✅':k+1}</big>${t}</button>`).join('')}</div><p><button class="btn s" onclick="go('menu')">← Back</button></p>`)}
 function start(kind,l){sess={kind,l,key:kind=='ext'?'ext':kind+l,boss:0};Q=gen(kind,l,V.u);i=0;ok=0;V.s='play';render()}
 function startBoss(){sess={boss:1,key:'boss',r:{}};Q=boss();i=0;ok=0;V.s='play';render()}
 function play(){q=Q[i];q.fin=0;const pr=`<div class="bar" style="background:#FACC1555"><i style="width:${i/Q.length*100}%"></i></div><p>Question ${i+1}/${Q.length}${st>=3?` · 🔥 streak ${st}`:''}</p><h2>${q.p}</h2>`;let b='';
@@ -288,7 +287,7 @@ function ans(v){if(q.fin||!String(v).trim())return;q.fin=1;const r=check(v);cons
 function fin(){const p=ok/Q.length;if(sess.boss){S.boss=Math.max(S.boss,Math.round(p*100));[['voc','voc'],['exp','exp'],['idi','idi'],['col','col'],['gra','gw']].forEach(([c,b])=>{const z=sess.r[c];if(z&&z[1]/z[0]>=.8&&!S.bd[b]){S.bd[b]=1;pop('🏆','Boss reward!',B.find(x=>x[0]==b)[2])}});if(p>=.9&&!S.bd.moe){S.bd.moe=1;pop('👑','Master of English!','Final score ≥ 90%')}}
  else if(p>=.6){if(!S.done[sess.key]){S.done[sess.key]=1;gain(100);pop('🏁','Level completed!','+100 XP')}}
  chkB();sv();V.s='res';render()}
-function res(){const p=Math.round(ok/Q.length*100);$a(`<h1>${p>=80?'🎉 Excellent!':p>=60?'👏 Well done!':'💪 Good effort – keep going!'}</h1><p>Score: ${ok}/${Q.length} (${p}%)</p><p>${p>=60?'Level validated!':'Reach 60% to validate this level – you can do it, try again!'}</p><p><button class="btn" onclick="go('menu')">Menu</button> <button class="btn s" onclick="go('stats')">Statistics</button></p>`)}
+function res(){const p=Math.round(ok/Q.length*100);$a(`<h1>${p>=80?'🎉 Excellent!':p>=60?'👏 Well done!':'💪 Good effort – keep going!'}</h1><p>Score: ${ok}/${Q.length} (${p}%)</p><p>${p>=60?'Level validated!':'Reach 60% to validate this level – you can do it, try again!'}</p><p>${sess&&(sess.kind=='voc'||sess.kind=='gra')?`<button class="btn" onclick="V.k='${sess.kind}';go('lvls')">Levels</button> `:''}<button class="btn" onclick="go('menu')">Menu</button> <button class="btn s" onclick="go('stats')">Statistics</button></p>`)}
 const fmt=s=>Math.floor(s/60)+' min';
 function stats(){$a(`<h1>My statistics</h1><table><tr><td>Total questions</td><td>${S.q}</td></tr><tr><td>Correct answers</td><td>${S.c}</td></tr><tr><td>Accuracy</td><td>${S.q?Math.round(S.c/S.q*100):0}%</td></tr><tr><td>XP / Level</td><td>${S.xp} / ${LV[lv()][1]}</td></tr><tr><td>Best streak</td><td>${S.best}</td></tr><tr><td>Playing time</td><td>${fmt(S.t)}</td></tr><tr><td>Best Boss score</td><td>${S.boss}%</td></tr></table><h2>Badges</h2>${B.map(b=>`<span class="badge ${S.bd[b[0]]?'':'off'}">${b[1]} ${b[2]}</span>`).join('')}<p><button class="btn s" onclick="go('home')">← Back</button></p>`)}
 const tp=c=>Object.entries(S.miss[c]||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>`<li>${x[0]} (${x[1]}×)</li>`).join('')||'<li>–</li>';
